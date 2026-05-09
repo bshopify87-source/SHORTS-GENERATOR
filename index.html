@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortnite Shorts Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --bg2: #0a1520;
+    --bg3: #0f1e2e;
+    --accent: #00d4ff;
+    --accent2: #ff6b00;
+    --accent3: #7fff00;
+    --text: #e8f4ff;
+    --text2: #8ab4cc;
+    --border: rgba(0, 212, 255, 0.2);
+    --glow: 0 0 20px rgba(0, 212, 255, 0.3);
+    --glow-orange: 0 0 20px rgba(255, 107, 0, 0.4);
+    --card: rgba(10, 21, 32, 0.9);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at 60% 40%, rgba(0,212,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(255,107,0,0.04) 0%, transparent 50%);
+    z-index: 0;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgPulse {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 0 36px;
+  }
+
+  .logo-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent2), #ff9500);
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    padding: 4px 12px;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    color: var(--text2);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+
+  .storm-line {
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 20px auto 0;
+    animation: linePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes linePulse {
+    0%, 100% { opacity: 0.4; width: 80px; }
+    50% { opacity: 1; width: 160px; }
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 22px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .card.orange::before { background: linear-gradient(90deg, transparent, var(--accent2), transparent); }
+  .card.blue::before   { background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent); }
+  .card.green::before  { background: linear-gradient(90deg, transparent, var(--accent3), transparent); }
+
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-label.orange { color: var(--accent2); }
+  .section-label.blue   { color: var(--accent); }
+  .section-label.green  { color: var(--accent3); }
+
+  /* ── Key slots ── */
+  .keys-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .key-slot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .key-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--text2);
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .key-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .key-input {
+    width: 100%;
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 40px 10px 14px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .key-input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    background: rgba(0,212,255,0.06);
+  }
+
+  .key-input.has-key {
+    border-color: rgba(127,255,0,0.35);
+    background: rgba(127,255,0,0.04);
+  }
+
+  .key-input::placeholder { color: var(--text2); opacity: 0.45; }
+
+  .btn-toggle-eye {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px;
+    transition: color 0.2s;
+  }
+
+  .btn-toggle-eye:hover { color: var(--accent); }
+
+  .btn-save-key {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-save-key:hover {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .btn-delete-key {
+    background: none;
+    border: 1px solid rgba(255,68,68,0.2);
+    color: rgba(255,68,68,0.5);
+    font-size: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-delete-key:hover {
+    border-color: #ff4444;
+    color: #ff4444;
+    background: rgba(255,68,68,0.08);
+  }
+
+  /* Key status pills */
+  .keys-status-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .key-pill {
+    background: rgba(127,255,0,0.08);
+    border: 1px solid rgba(127,255,0,0.25);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s;
+  }
+
+  .key-pill.empty {
+    background: rgba(255,255,255,0.03);
+    border-color: rgba(255,255,255,0.1);
+    color: var(--text2);
+    opacity: 0.5;
+  }
+
+  .key-pill.active {
+    background: rgba(127,255,0,0.18);
+    border-color: var(--accent3);
+    box-shadow: 0 0 12px rgba(127,255,0,0.25);
+  }
+
+  .key-pill.failed {
+    background: rgba(255,68,68,0.08);
+    border-color: rgba(255,68,68,0.3);
+    color: #ff6666;
+  }
+
+  .key-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .key-pill.active .key-dot {
+    animation: dotPulse 1s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .save-all-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-save-all {
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .btn-save-all:hover {
+    box-shadow: var(--glow);
+    transform: translateY(-1px);
+  }
+
+  .save-feedback {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-height: 20px;
+    transition: opacity 0.3s;
+  }
+
+  .save-feedback.ok  { color: var(--accent3); }
+  .save-feedback.err { color: #ff8888; }
+
+  /* ── Form inputs ── */
+  .input-group { margin-bottom: 18px; }
+
+  .input-label {
+    display: block;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .title-input {
+    width: 100%;
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .title-input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    background: rgba(0,212,255,0.06);
+  }
+
+  .title-input::placeholder { color: var(--text2); opacity: 0.6; }
+
+  .options-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .option-chip {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.5px;
+  }
+
+  .option-chip.active {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,212,255,0.2);
+  }
+
+  .option-chip:hover:not(.active) {
+    border-color: rgba(0,212,255,0.4);
+    color: var(--text);
+  }
+
+  /* ── Generate button ── */
+  .btn-generate {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent2) 0%, #ff9500 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 16px 24px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+
+  .btn-generate::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+
+  .btn-generate:hover::before { left: 100%; }
+  .btn-generate:hover { box-shadow: var(--glow-orange), 0 8px 32px rgba(255,107,0,0.3); transform: translateY(-1px); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .loading-bar {
+    display: none;
+    width: 100%;
+    height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+
+  .loading-bar.active { display: block; }
+
+  .loading-bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 40%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    animation: loadingSlide 1.2s ease-in-out infinite;
+  }
+
+  @keyframes loadingSlide {
+    0% { transform: translateX(-150%); }
+    100% { transform: translateX(350%); }
+  }
+
+  /* ── Results ── */
+  .results {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .results.visible { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: rgba(0,212,255,0.04);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .btn-copy {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    color: var(--text2);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-copy:hover { border-color: var(--accent3); color: var(--accent3); }
+  .btn-copy.copied { border-color: var(--accent3); color: var(--accent3); background: rgba(127,255,0,0.08); }
+
+  .result-content {
+    padding: 16px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .result-content.title-content {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.5;
+  }
+
+  .hashtag-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 18px;
+  }
+
+  .hashtag {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .tip-box {
+    background: rgba(255,107,0,0.06);
+    border: 1px solid rgba(255,107,0,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .tip-box strong {
+    color: var(--accent2);
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .error-msg {
+    display: none;
+    background: rgba(255,68,68,0.08);
+    border: 1px solid rgba(255,68,68,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: #ff8888;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 14px;
+  }
+
+  .error-msg.visible { display: block; }
+
+  /* ── Emoji Picker ── */
+  .emoji-section { margin-bottom: 18px; }
+
+  .emoji-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .emoji-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emoji-btn:hover { border-color: var(--accent); transform: scale(1.15); background: rgba(0,212,255,0.08); }
+  .emoji-btn.selected { border-color: var(--accent2); background: rgba(255,107,0,0.12); box-shadow: 0 0 8px rgba(255,107,0,0.3); transform: scale(1.1); }
+
+  .emoji-selected-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 32px;
+    padding: 6px 10px;
+    background: rgba(0,0,0,0.2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    align-items: center;
+  }
+
+  .emoji-selected-row span {
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .emoji-selected-row span:hover { transform: scale(1.2); }
+
+  .emoji-hint { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+
+  /* ── Version tabs ── */
+  .versions-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .version-tab {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Orbitron', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-transform: uppercase;
+  }
+
+  .version-tab.active {
+    background: rgba(255,107,0,0.12);
+    border-color: var(--accent2);
+    color: var(--accent2);
+    box-shadow: 0 0 12px rgba(255,107,0,0.2);
+  }
+
+  .version-tab:hover:not(.active) { border-color: rgba(0,212,255,0.4); color: var(--text); }
+
+  .version-panel { display: none; }
+  .version-panel.active { display: block; }
+
+  .version-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(255,107,0,0.15), rgba(255,149,0,0.1));
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-family: 'Orbitron', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 16px 12px 40px; }
+    header { padding: 28px 0 24px; }
+    .card { padding: 18px 14px; }
+    .option-chip { font-size: 0.8rem; padding: 6px 12px; }
+    .btn-generate { font-size: 0.75rem; letter-spacing: 2px; padding: 14px 20px; }
+    .key-slot { flex-wrap: wrap; }
+    .btn-save-key { font-size: 8px; padding: 10px 10px; }
+    .emoji-btn { width: 32px; height: 32px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-badge">⚡ Fortnite Tools</div>
+    <h1>SHORTS<br>GENERATOR</h1>
+    <p class="subtitle">Titre · Description · Hashtags — En 1 clic</p>
+    <div class="storm-line"></div>
+  </header>
+
+  <!-- ── API Keys Manager ── -->
+  <div class="card orange">
+    <div class="section-label orange">🔑 Gestion des clés API Groq</div>
+
+    <div class="keys-grid">
+      <!-- Slot 1 -->
+      <div class="key-slot">
+        <div class="key-number">#1</div>
+        <div class="key-input-wrap">
+          <input type="password" class="key-input" id="key-0" placeholder="gsk_... (Clé 1)" autocomplete="off" />
+          <button class="btn-toggle-eye" onclick="toggleEye(0)" title="Afficher/Masquer">👁</button>
+        </div>
+        <button class="btn-save-key" onclick="saveSingleKey(0)">SAUVER</button>
+        <button class="btn-delete-key" onclick="deleteKey(0)" title="Supprimer">🗑</button>
+      </div>
+      <!-- Slot 2 -->
+      <div class="key-slot">
+        <div class="key-number">#2</div>
+        <div class="key-input-wrap">
+          <input type="password" class="key-input" id="key-1" placeholder="gsk_... (Clé 2)" autocomplete="off" />
+          <button class="btn-toggle-eye" onclick="toggleEye(1)" title="Afficher/Masquer">👁</button>
+        </div>
+        <button class="btn-save-key" onclick="saveSingleKey(1)">SAUVER</button>
+        <button class="btn-delete-key" onclick="deleteKey(1)" title="Supprimer">🗑</button>
+      </div>
+      <!-- Slot 3 -->
+      <div class="key-slot">
+        <div class="key-number">#3</div>
+        <div class="key-input-wrap">
+          <input type="password" class="key-input" id="key-2" placeholder="gsk_... (Clé 3)" autocomplete="off" />
+          <button class="btn-toggle-eye" onclick="toggleEye(2)" title="Afficher/Masquer">👁</button>
+        </div>
+        <button class="btn-save-key" onclick="saveSingleKey(2)">SAUVER</button>
+        <button class="btn-delete-key" onclick="deleteKey(2)" title="Supprimer">🗑</button>
+      </div>
+      <!-- Slot 4 -->
+      <div class="key-slot">
+        <div class="key-number">#4</div>
+        <div class="key-input-wrap">
+          <input type="password" class="key-input" id="key-3" placeholder="gsk_... (Clé 4)" autocomplete="off" />
+          <button class="btn-toggle-eye" onclick="toggleEye(3)" title="Afficher/Masquer">👁</button>
+        </div>
+        <button class="btn-save-key" onclick="saveSingleKey(3)">SAUVER</button>
+        <button class="btn-delete-key" onclick="deleteKey(3)" title="Supprimer">🗑</button>
+      </div>
+    </div>
+
+    <div class="save-all-row">
+      <button class="btn-save-all" onclick="saveAllKeys()">💾 TOUT SAUVEGARDER</button>
+      <span class="save-feedback" id="saveFeedback"></span>
+    </div>
+
+    <!-- Status pills -->
+    <div class="keys-status-row" id="keysPills">
+      <div class="key-pill empty" id="pill-0"><span class="key-dot"></span>Clé 1</div>
+      <div class="key-pill empty" id="pill-1"><span class="key-dot"></span>Clé 2</div>
+      <div class="key-pill empty" id="pill-2"><span class="key-dot"></span>Clé 3</div>
+      <div class="key-pill empty" id="pill-3"><span class="key-dot"></span>Clé 4</div>
+    </div>
+  </div>
+
+  <!-- ── Form ── -->
+  <div class="card blue">
+    <div class="section-label blue">🎮 Ton clip Fortnite</div>
+
+    <div class="input-group">
+      <label class="input-label" for="titleInput">Titre brut de ta vidéo</label>
+      <input type="text" class="title-input" id="titleInput"
+        placeholder="Ex: solo squads zero build clutch..."
+        onkeydown="if(event.key==='Enter') generate()" />
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">Type de clip</label>
+      <div class="options-row" id="clipType">
+        <div class="option-chip active" data-value="clutch">🎯 Clutch</div>
+        <div class="option-chip" data-value="wipe">💀 Squad Wipe</div>
+        <div class="option-chip" data-value="win">🏆 Victoire Royale</div>
+        <div class="option-chip" data-value="funny">😂 Moment drôle</div>
+        <div class="option-chip" data-value="skills">⚡ Skills / Edit</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">Mode de jeu</label>
+      <div class="options-row" id="gameMode">
+        <div class="option-chip active" data-value="Zero Build">Zero Build</div>
+        <div class="option-chip" data-value="Build">Build</div>
+        <div class="option-chip" data-value="Ranked">Ranked</div>
+      </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-section">
+      <label class="input-label">Émojis à inclure dans le titre & la description</label>
+      <div class="emoji-grid" id="emojiGrid">
+        <button class="emoji-btn" data-emoji="🔥" onclick="toggleEmoji(this)">🔥</button>
+        <button class="emoji-btn" data-emoji="⚡" onclick="toggleEmoji(this)">⚡</button>
+        <button class="emoji-btn" data-emoji="💀" onclick="toggleEmoji(this)">💀</button>
+        <button class="emoji-btn" data-emoji="🎯" onclick="toggleEmoji(this)">🎯</button>
+        <button class="emoji-btn" data-emoji="👑" onclick="toggleEmoji(this)">👑</button>
+        <button class="emoji-btn" data-emoji="🏆" onclick="toggleEmoji(this)">🏆</button>
+        <button class="emoji-btn" data-emoji="😤" onclick="toggleEmoji(this)">😤</button>
+        <button class="emoji-btn" data-emoji="🤯" onclick="toggleEmoji(this)">🤯</button>
+        <button class="emoji-btn" data-emoji="😈" onclick="toggleEmoji(this)">😈</button>
+        <button class="emoji-btn" data-emoji="🫵" onclick="toggleEmoji(this)">🫵</button>
+        <button class="emoji-btn" data-emoji="💪" onclick="toggleEmoji(this)">💪</button>
+        <button class="emoji-btn" data-emoji="🎮" onclick="toggleEmoji(this)">🎮</button>
+        <button class="emoji-btn" data-emoji="🚀" onclick="toggleEmoji(this)">🚀</button>
+        <button class="emoji-btn" data-emoji="💣" onclick="toggleEmoji(this)">💣</button>
+        <button class="emoji-btn" data-emoji="🥶" onclick="toggleEmoji(this)">🥶</button>
+        <button class="emoji-btn" data-emoji="😂" onclick="toggleEmoji(this)">😂</button>
+        <button class="emoji-btn" data-emoji="🫡" onclick="toggleEmoji(this)">🫡</button>
+        <button class="emoji-btn" data-emoji="⚔️" onclick="toggleEmoji(this)">⚔️</button>
+        <button class="emoji-btn" data-emoji="💥" onclick="toggleEmoji(this)">💥</button>
+        <button class="emoji-btn" data-emoji="🎬" onclick="toggleEmoji(this)">🎬</button>
+        <button class="emoji-btn" data-emoji="🌪️" onclick="toggleEmoji(this)">🌪️</button>
+        <button class="emoji-btn" data-emoji="📈" onclick="toggleEmoji(this)">📈</button>
+        <button class="emoji-btn" data-emoji="🛡️" onclick="toggleEmoji(this)">🛡️</button>
+        <button class="emoji-btn" data-emoji="🎪" onclick="toggleEmoji(this)">🎪</button>
+      </div>
+      <div class="emoji-selected-row" id="emojiSelected">
+        <span style="color:var(--text2);font-size:0.8rem;font-family:'Rajdhani',sans-serif;font-style:italic;">Aucun émoji sélectionné...</span>
+      </div>
+      <div class="emoji-hint">💡 Clique sur un émoji sélectionné pour le retirer</div>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="generate()">
+      ⚡ GÉNÉRER 3 VERSIONS
+    </button>
+    <div class="loading-bar" id="loadingBar"></div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- ── Results ── -->
+  <div class="results" id="results">
+
+    <!-- Version nav tabs -->
+    <div class="versions-nav">
+      <button class="version-tab active" onclick="switchVersion(0)">🔥 Version 1</button>
+      <button class="version-tab" onclick="switchVersion(1)">⚡ Version 2</button>
+      <button class="version-tab" onclick="switchVersion(2)">👑 Version 3</button>
+    </div>
+
+    <!-- Version 1 -->
+    <div class="version-panel active" id="versionPanel-0">
+      <div class="version-badge">🔥 VERSION 1 — HYPE</div>
+      <div class="result-block">
+        <div class="result-header">
+          <div class="result-title">✏️ Titre</div>
+          <button class="btn-copy" onclick="copyBlock('title-v0', this)">📋 Copier</button>
+        </div>
+        <div class="result-content title-content" id="title-v0"></div>
+      </div>
+      <div class="result-block" style="margin-top:12px">
+        <div class="result-header">
+          <div class="result-title">📝 Description</div>
+          <button class="btn-copy" onclick="copyBlock('desc-v0', this)">📋 Copier</button>
+        </div>
+        <div class="result-content" id="desc-v0"></div>
+      </div>
+    </div>
+
+    <!-- Version 2 -->
+    <div class="version-panel" id="versionPanel-1">
+      <div class="version-badge">⚡ VERSION 2 — TENSION</div>
+      <div class="result-block">
+        <div class="result-header">
+          <div class="result-title">✏️ Titre</div>
+          <button class="btn-copy" onclick="copyBlock('title-v1', this)">📋 Copier</button>
+        </div>
+        <div class="result-content title-content" id="title-v1"></div>
+      </div>
+      <div class="result-block" style="margin-top:12px">
+        <div class="result-header">
+          <div class="result-title">📝 Description</div>
+          <button class="btn-copy" onclick="copyBlock('desc-v1', this)">📋 Copier</button>
+        </div>
+        <div class="result-content" id="desc-v1"></div>
+      </div>
+    </div>
+
+    <!-- Version 3 -->
+    <div class="version-panel" id="versionPanel-2">
+      <div class="version-badge">👑 VERSION 3 — VIRAL</div>
+      <div class="result-block">
+        <div class="result-header">
+          <div class="result-title">✏️ Titre</div>
+          <button class="btn-copy" onclick="copyBlock('title-v2', this)">📋 Copier</button>
+        </div>
+        <div class="result-content title-content" id="title-v2"></div>
+      </div>
+      <div class="result-block" style="margin-top:12px">
+        <div class="result-header">
+          <div class="result-title">📝 Description</div>
+          <button class="btn-copy" onclick="copyBlock('desc-v2', this)">📋 Copier</button>
+        </div>
+        <div class="result-content" id="desc-v2"></div>
+      </div>
+    </div>
+
+    <!-- Hashtags communs -->
+    <div class="result-block" style="margin-top:4px">
+      <div class="result-header">
+        <div class="result-title">#️⃣ Hashtags (communs aux 3 versions)</div>
+        <button class="btn-copy" onclick="copyHashtags(this)">📋 Copier</button>
+      </div>
+      <div class="hashtag-content" id="hashtagsDisplay"></div>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 Pro Tip</strong>
+      Publie entre 17h et 21h · Réponds aux commentaires dans les 24h · Les 3 premières secondes sont cruciales — commence direct sur l'action !
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────
+  const STORAGE_KEY = 'fn_gen_keys';
+  let currentKeyIndex = 0;
+  const failedKeys = new Set();
+  let selectedClipType = 'clutch';
+  let selectedGameMode = 'Zero Build';
+  let lastHashtags = [];
+  let selectedEmojis = [];
+  let activeVersion = 0;
+
+  // ── Emoji picker ───────────────────────────────────
+  function toggleEmoji(btn) {
+    const emoji = btn.dataset.emoji;
+    const idx = selectedEmojis.indexOf(emoji);
+    if (idx === -1) {
+      if (selectedEmojis.length >= 6) return; // max 6
+      selectedEmojis.push(emoji);
+      btn.classList.add('selected');
+    } else {
+      selectedEmojis.splice(idx, 1);
+      btn.classList.remove('selected');
+    }
+    renderSelectedEmojis();
+  }
+
+  function renderSelectedEmojis() {
+    const row = document.getElementById('emojiSelected');
+    if (selectedEmojis.length === 0) {
+      row.innerHTML = '<span style="color:var(--text2);font-size:0.8rem;font-family:Rajdhani,sans-serif;font-style:italic;">Aucun émoji sélectionné...</span>';
+    } else {
+      row.innerHTML = selectedEmojis.map((e, i) =>
+        `<span title="Cliquer pour retirer" onclick="removeEmoji(${i},'${e}')">${e}</span>`
+      ).join('');
+    }
+  }
+
+  function removeEmoji(index, emoji) {
+    selectedEmojis.splice(index, 1);
+    // unselect the btn
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      if (btn.dataset.emoji === emoji) btn.classList.remove('selected');
+    });
+    renderSelectedEmojis();
+  }
+
+  // ── Version tabs ───────────────────────────────────
+  function switchVersion(index) {
+    activeVersion = index;
+    document.querySelectorAll('.version-tab').forEach((tab, i) => {
+      tab.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.version-panel').forEach((panel, i) => {
+      panel.classList.toggle('active', i === index);
+    });
+  }
+
+  // ── Load keys from localStorage ───────────────────
+  function loadKeys() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : ['', '', '', ''];
+    } catch { return ['', '', '', '']; }
+  }
+
+  function saveKeys(keys) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+  }
+
+  function getActiveKeys() {
+    return loadKeys().filter(k => k && k.startsWith('gsk_'));
+  }
+
+  // ── Init — populate inputs & pills ────────────────
+  function initUI() {
+    const keys = loadKeys();
+    keys.forEach((k, i) => {
+      const input = document.getElementById(`key-${i}`);
+      if (k) {
+        input.value = k;
+        input.classList.add('has-key');
+      }
+    });
+    updatePills();
+  }
+
+  function updatePills() {
+    const keys = loadKeys();
+    const active = getActiveKeys();
+    keys.forEach((k, i) => {
+      const pill = document.getElementById(`pill-${i}`);
+      pill.className = 'key-pill';
+      const dot = pill.querySelector('.key-dot');
+      if (failedKeys.has(i)) {
+        pill.classList.add('failed');
+      } else if (k && k.startsWith('gsk_')) {
+        if (i === currentKeyIndex && active.length > 0) {
+          pill.classList.add('active');
+        }
+        // else just green (default)
+      } else {
+        pill.classList.add('empty');
+      }
+    });
+  }
+
+  // ── Save individual key ────────────────────────────
+  function saveSingleKey(index) {
+    const input = document.getElementById(`key-${index}`);
+    const val = input.value.trim();
+    const feedback = document.getElementById('saveFeedback');
+
+    if (val && !val.startsWith('gsk_')) {
+      feedback.textContent = `⚠️ La clé ${index + 1} doit commencer par gsk_`;
+      feedback.className = 'save-feedback err';
+      setTimeout(() => feedback.textContent = '', 3000);
+      return;
+    }
+
+    const keys = loadKeys();
+    keys[index] = val;
+    saveKeys(keys);
+
+    input.classList.toggle('has-key', !!val);
+    updatePills();
+
+    feedback.textContent = val
+      ? `✅ Clé ${index + 1} sauvegardée !`
+      : `🗑 Clé ${index + 1} effacée`;
+    feedback.className = 'save-feedback ok';
+    setTimeout(() => feedback.textContent = '', 3000);
+  }
+
+  // ── Save all keys at once ─────────────────────────
+  function saveAllKeys() {
+    const feedback = document.getElementById('saveFeedback');
+    const keys = ['', '', '', ''];
+    let hasError = false;
+
+    for (let i = 0; i < 4; i++) {
+      const val = document.getElementById(`key-${i}`).value.trim();
+      if (val && !val.startsWith('gsk_')) {
+        feedback.textContent = `⚠️ La clé ${i + 1} doit commencer par gsk_`;
+        feedback.className = 'save-feedback err';
+        setTimeout(() => feedback.textContent = '', 3000);
+        hasError = true;
+        break;
+      }
+      keys[i] = val;
+      document.getElementById(`key-${i}`).classList.toggle('has-key', !!val);
+    }
+
+    if (!hasError) {
+      saveKeys(keys);
+      updatePills();
+      const count = keys.filter(k => k).length;
+      feedback.textContent = `✅ ${count} clé(s) sauvegardée(s) avec succès !`;
+      feedback.className = 'save-feedback ok';
+      setTimeout(() => feedback.textContent = '', 3000);
+    }
+  }
+
+  // ── Delete key ─────────────────────────────────────
+  function deleteKey(index) {
+    document.getElementById(`key-${index}`).value = '';
+    document.getElementById(`key-${index}`).classList.remove('has-key');
+    const keys = loadKeys();
+    keys[index] = '';
+    saveKeys(keys);
+    failedKeys.delete(index);
+    updatePills();
+    const feedback = document.getElementById('saveFeedback');
+    feedback.textContent = `🗑 Clé ${index + 1} supprimée`;
+    feedback.className = 'save-feedback ok';
+    setTimeout(() => feedback.textContent = '', 2000);
+  }
+
+  // ── Toggle eye (show/hide) ─────────────────────────
+  function toggleEye(index) {
+    const input = document.getElementById(`key-${index}`);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  // ── Chip selection ─────────────────────────────────
+  document.querySelectorAll('#clipType .option-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#clipType .option-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedClipType = chip.dataset.value;
+    });
+  });
+
+  document.querySelectorAll('#gameMode .option-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#gameMode .option-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedGameMode = chip.dataset.value;
+    });
+  });
+
+  // ── Get next available key (rotation) ─────────────
+  function getNextKey() {
+    const keys = loadKeys();
+    for (let i = 0; i < 4; i++) {
+      const idx = (currentKeyIndex + i) % 4;
+      const k = keys[idx];
+      if (k && k.startsWith('gsk_') && !failedKeys.has(idx)) {
+        currentKeyIndex = idx;
+        updatePills();
+        return { key: k, index: idx };
+      }
+    }
+    return null;
+  }
+
+  // ── Generate ───────────────────────────────────────
+  async function generate() {
+    const title = document.getElementById('titleInput').value.trim();
+    const btn = document.getElementById('generateBtn');
+    const loading = document.getElementById('loadingBar');
+    const errMsg = document.getElementById('errorMsg');
+    const results = document.getElementById('results');
+
+    errMsg.classList.remove('visible');
+    results.classList.remove('visible');
+
+    if (getActiveKeys().length === 0) {
+      errMsg.textContent = '⚠️ Aucune clé API valide trouvée. Entre au moins une clé gsk_ et sauvegarde-la !';
+      errMsg.classList.add('visible');
+      return;
+    }
+
+    if (!title) {
+      errMsg.textContent = '⚠️ Entre le titre de ta vidéo avant de générer !';
+      errMsg.classList.add('visible');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Génération des 3 versions...';
+    loading.classList.add('active');
+
+    const clipLabels = {
+      clutch: 'Clutch / 1vX impressionnant',
+      wipe: 'Squad Wipe complet',
+      win: 'Victoire Royale',
+      funny: 'Moment drôle / fail',
+      skills: 'Skills / Edit speed'
+    };
+
+    const emojiInstruction = selectedEmojis.length > 0
+      ? `Utilise OBLIGATOIREMENT ces émojis dans les titres et descriptions : ${selectedEmojis.join(' ')}. Répartis-les stratégiquement pour maximiser l'impact.`
+      : `Choisis toi-même 2-3 émojis percutants adaptés au type de clip.`;
+
+    const prompt = `Tu es un expert YouTube viral spécialisé dans les Shorts Fortnite. Tu connais les algorithmes TikTok et YouTube Shorts, les tendances gaming et comment créer du contenu qui explose.
+
+Génère EXACTEMENT 3 versions différentes en JSON valide (rien d'autre, pas de markdown, pas de backticks) :
+{
+  "versions": [
+    {
+      "style": "HYPE",
+      "titre": "Titre ultra-accrocheur max 60 caractères avec émojis, chiffres, tension maximale",
+      "description": "Description YouTube complète 5-6 lignes : accroche explosive ligne 1, narration du moment lignes 2-3, mode de jeu + contexte, séparateur — — — —, CTA fort abonnement + like, hashtags dans description"
+    },
+    {
+      "style": "TENSION",
+      "titre": "Titre différent du premier, axé suspense et tension, max 60 caractères",
+      "description": "Description différente, style plus narratif et immersif, raconte l'histoire du clip"
+    },
+    {
+      "style": "VIRAL",
+      "titre": "Titre percutant, style viral court, chiffres ou stats, max 60 caractères",
+      "description": "Description courte et punchy, style réseaux sociaux, très énergique et directe"
+    }
+  ],
+  "hashtags": ["#fortnite","#fortniteclips","#fortnitebattleroyale","#zerobuild","#fortniteshorts","#gaming","#clutch","#fortnitezerobuild","#squadwipe","#raydrz"]
+}
+
+Titre brut : "${title}"
+Type : ${clipLabels[selectedClipType]}
+Mode : ${selectedGameMode}
+${emojiInstruction}
+
+Règles STRICTES :
+- Chaque titre DIFFÉRENT des autres, jamais pareil
+- Commence par un chiffre, une action ou un émoji percutant
+- Descriptions hype, authentiques, comme un vrai YouTubeur gaming FR
+- Inclut toujours le mode ${selectedGameMode} dans la description
+- CTA : "Abonne-toi 🔔" + "Like si tu kiffes ❤️"
+- Les 3 styles doivent être vraiment distincts (hype vs tension vs viral)
+- Hashtags : 10 exactement, commence #fortnite #fortniteclips, inclut toujours #raydrz`;
+
+    let tried = 0;
+
+    while (tried < 4) {
+      const keyData = getNextKey();
+      if (!keyData) {
+        errMsg.textContent = '❌ Toutes les clés ont atteint leur limite. Réessaie plus tard ou ajoute de nouvelles clés.';
+        errMsg.classList.add('visible');
+        break;
+      }
+
+      try {
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${keyData.key}`
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            max_tokens: 1800,
+            temperature: 0.92,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        if (response.status === 429 || response.status === 401) {
+          failedKeys.add(keyData.index);
+          currentKeyIndex = (keyData.index + 1) % 4;
+          updatePills();
+          tried++;
+          continue;
+        }
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `Erreur API : ${response.status}`);
+        }
+
+        const data = await response.json();
+        const raw = data.choices?.[0]?.message?.content || '';
+
+        let parsed;
+        try {
+          const jsonMatch = raw.match(/\{[\s\S]*\}/);
+          parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+        } catch {
+          throw new Error("Réponse inattendue de l'IA. Réessaie !");
+        }
+
+        const versions = parsed.versions || [];
+        for (let v = 0; v < 3; v++) {
+          const ver = versions[v] || {};
+          document.getElementById(`title-v${v}`).textContent = ver.titre || '';
+          document.getElementById(`desc-v${v}`).textContent = ver.description || '';
+        }
+
+        const tags = Array.isArray(parsed.hashtags) ? parsed.hashtags : [];
+        lastHashtags = tags;
+
+        const display = document.getElementById('hashtagsDisplay');
+        display.innerHTML = '';
+        tags.forEach(tag => {
+          const span = document.createElement('span');
+          span.className = 'hashtag';
+          span.textContent = tag;
+          display.appendChild(span);
+        });
+
+        // Reset to version 1
+        switchVersion(0);
+        results.classList.add('visible');
+        setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+        currentKeyIndex = (keyData.index + 1) % 4;
+        updatePills();
+        break;
+
+      } catch (err) {
+        errMsg.textContent = '❌ ' + (err.message || 'Erreur inconnue. Vérifie ta clé API.');
+        errMsg.classList.add('visible');
+        break;
+      }
+    }
+
+    btn.disabled = false;
+    btn.textContent = '⚡ GÉNÉRER 3 VERSIONS';
+    loading.classList.remove('active');
+  }
+
+  // ── Copy ───────────────────────────────────────────
+  function copyBlock(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Copié !';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '📋 Copier'; btn.classList.remove('copied'); }, 2000);
+    }).catch(() => fallbackCopy(text, btn));
+  }
+
+  function copyHashtags(btn) {
+    const text = lastHashtags.join(' ');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Copié !';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '📋 Copier'; btn.classList.remove('copied'); }, 2000);
+    }).catch(() => fallbackCopy(text, btn));
+  }
+
+  function fallbackCopy(text, btn) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copier'; btn.classList.remove('copied'); }, 2000);
+  }
+
+  // ── Start ──────────────────────────────────────────
+  initUI();
+</script>
+</body>
+</html>
